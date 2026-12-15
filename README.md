@@ -22,17 +22,3 @@ The monthly-charge imputation experiment measured MAE of 194.38 INR for global m
 
 Set-Location "C:\Users\dinde\OneDrive\Desktop\Airtel-Capstone"
 
-# Configure Git identity if needed
-& "C:\Program Files\Git\cmd\git.exe" config user.name "Shrikant Dinde"
-& "C:\Program Files\Git\cmd\git.exe" config user.email "shrikant-dinde@users.noreply.github.com"
-
-# Stage and commit the README
-& "C:\Program Files\Git\cmd\git.exe" add README.md
-& "C:\Program Files\Git\cmd\git.exe" commit -m "Update README.md"
-
-# Configure the GitHub repository
-& "C:\Program Files\Git\cmd\git.exe" remote set-url origin `
-  "https://github.com/shrikant-dinde/Airtel-Care-and-Retention-Desk-Capstone-Project.git"
-
-# Upload to GitHub
-& "C:\Program Files\Git\cmd\git.exe" push -u origin main
