@@ -1,18 +1,4 @@
-# Byte-compiled / optimized / DLL files
+.env
+data/care.db
 __pycache__/
 *.py[cod]
-*$py.class
-
-# Environments
-.env
-.venv
-env/
-venv/
-ENV/
-
-# Jupyter Notebook checkpoints
-.ipynb_checkpoints
-
-# OS generated files
-.DS_Store
-Thumbs.db
