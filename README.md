@@ -43,3 +43,29 @@ In q05, UNION ALL gives 1,501 because it keeps every row selected from the billi
 - `unique_phone`: It prevented another subscriber from using an existing phone number. Without it, customer records could become indistinguishable and repeated outreach or account lookup could happen.
 - `not_null_name`: It prevented an unnamed subscriber record. Downstream reports and care-team lists would contain blank or unusable customer names.
 - `fk_unknown_subscriber`: It prevented a ticket for S9999, a subscriber not in the subscribers table. Without the foreign key, ticket records could reference customers that do not exist and related counts or joins would be incorrect.
+
+## Part C answers
+
+### C-1
+
+- **T1 — one-sample mean test:** H0: mean closed-ticket resolution time is 24 hours. H1: mean resolution time is not 24 hours. I used a one-sample t test because I have one numeric sample and am comparing its mean with a known value. Result: reject H0; the average resolution time is meaningfully different from 24 hours.
+- **T2 — weekday/weekend test:** H0: weekday and weekend mean resolution times are equal. H1: they are not equal. I used a two-sample mean test because these are two independent groups; it is not paired. Result: fail to reject H0; the data does not give strong evidence of a weekday/weekend mean difference.
+- **T3 — paired agent test:** H0: the mean of `hours_before - hours_after` is 0. H1: the mean difference is not 0. I used a paired test because the before and after observations belong to the same 30 agents. Result: reject H0; resolution time changed after the intervention.
+- **T4 — one-way ANOVA:** H0: mean resolution time is the same in Bengaluru, Delhi, Hyderabad and Mumbai. H1: at least one city mean differs. I used one-way ANOVA because this is one numeric outcome across more than two independent city groups. Result: reject H0; at least one metro-city mean differs.
+- **T5 — chi-square test of independence:** H0: channel mix is independent of city. H1: channel mix depends on city. I used chi-square independence because both variables are categorical/count based, rather than comparing numeric means. Result: reject H0; channel mix differs across the four metro cities.
+
+In manager terms: Care is not resolving at exactly the promised 24-hour average, the weekday/weekend result is inconclusive for a mean difference, the 30-agent intervention had a measurable paired change, city averages differ, and the cities have different channel mixes.
+
+### C-2
+
+From `outputs/error_rates.csv`, the measured Type I error rate (true mean 24 hours) is 0.0685 at 40 tickets per study and 0.0555 at 160 tickets. At a true mean of 28 hours, power (1 − Type II error rate) is 0.26 with 40 tickets and 0.8915 with 160 tickets. Moving from 40 to 160 tickets adds 120 tickets to review per study. The larger study gives much better power, but requires 3 times as many tickets per study and the associated review effort.
+
+### C-3
+
+- **City bar chart:** Audience: care operations managers. Message: Hyderabad's closed tickets had the longest average resolution time, about 30.1 hours, compared with Bengaluru at 23.5, Delhi at 25.8 and Mumbai at 25.8 hours. Bars fit this comparison of one numeric summary across a small set of named cities.
+- **Resolution histogram:** Audience: care analysts and team leads. Message: the 3,492 closed tickets are right-skewed rather than symmetrically distributed around a typical resolution time. A histogram fits a continuous distribution and shows shape, spread and concentration.
+- **Correlation heatmap:** Audience: churn/analytics reviewers. Message: the numeric feature matrix is summarized by variables and their pairwise correlations, including stronger relationships that deserve investigation. A heatmap fits pairwise numeric relationships for more than two variables.
+
+### C-4
+
+I would use the 1.5 × IQR rule: it flags 160 closed tickets for manual review. It is a practical middle ground. The 3 × IQR rule is stricter and flags only 34 tickets, so it may miss 126 tickets that the 1.5 × IQR rule would send (if counts are compared directly), but it reduces review workload by 126 tickets. The 1.0 × IQR rule is looser and flags 254 tickets, so it adds 94 reviews compared with 1.5 × IQR and may create more false alerts by including less extreme slow tickets.
