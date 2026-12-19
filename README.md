@@ -66,6 +66,28 @@ From `outputs/error_rates.csv`, the measured Type I error rate (true mean 24 hou
 - **Resolution histogram:** Audience: care analysts and team leads. Message: the 3,492 closed tickets are right-skewed rather than symmetrically distributed around a typical resolution time. A histogram fits a continuous distribution and shows shape, spread and concentration.
 - **Correlation heatmap:** Audience: churn/analytics reviewers. Message: the numeric feature matrix is summarized by variables and their pairwise correlations, including stronger relationships that deserve investigation. A heatmap fits pairwise numeric relationships for more than two variables.
 
+## Part D answers
+
+### D-1
+
+The two leak columns are `retention_offer_declined` and `cancellation_reason`. `retention_offer_declined` is 1 for subscribers who received or declined a retention offer, and `cancellation_reason` is filled for cancellation-related outcomes. Both can describe action taken after churn is already known or are effectively unavailable at the normal point when I would predict churn; my single-feature AUC values are 0.923 and 1.000. They should therefore not be in the clean model. A useful production check is to compare each candidate's availability timestamp with the prediction timestamp and fail/pause validation if the feature is generated on or after the outcome or only in post-churn records.
+
+### D-2
+
+I would ship logistic regression. Its CV AUC is 0.878 (2-SD range about 0.823–0.934), its CV accuracy is 0.898, and its train accuracy is 0.902, so it is the strongest tested discrimination with essentially no train/CV gap in this run. I rejected unlimited decision trees and the 100-tree forest, among others: both unlimited trees fit at 1.000 training accuracy but have CV accuracy below 0.90 (0.842 for entropy and 0.838 for gini), and the 100-tree forest fits at 1.000 while CV accuracy is 0.891. Those results show overfitting/unstable generalization relative to logistic regression. Logistic regression costs some nonlinear flexibility and may need assumed monotonic/linear effects, but it is fast, reasonably interpretable, and less prone to the severe fitting gap seen in the trees.
+
+### D-3
+
+For a retention call list I would use class-weight-balanced logistic regression rather than the uncorrected model. It raises recall from 0.348 to 0.758, while accuracy falls from 0.885 to 0.791 and precision falls from 0.657 to 0.373. SMOTE is close (0.742 recall and 0.793 accuracy), but class weighting is simpler and achieved the higher recall in this run. The cost is more false-positive calls and lower overall accuracy/precision, so the care team must have capacity for the extra outreach.
+
+### D-4
+
+The net-value optimum is 0.30 (INR 27,160 on the 478 test subscribers), while the F1 optimum is 0.25 (INR 26,700). Choosing F1 instead of net value therefore loses INR 460 on this test set. If contact cost doubles to INR 1,000, recomputing the same 13 thresholds gives the highest value at 0.70: INR 8,880. The tested grid only goes to 0.70, so this result suggests the true optimum may be 0.70 or higher rather than proving it.
+
+### D-5
+
+The negative coefficient for `usage_change_pct` (−0.94) suggests reviewing subscribers whose recent usage changed downward and offering the right plan or a usage review. The negative two-year contract coefficient (−0.56) suggests that longer commitments are associated with lower churn risk, so targeted renewal or extension offers may be worth testing for eligible customers. These are associations in a fitted model, not proof of causation; the coefficients do not prove that changing usage or contract length will cause churn to fall.
+
 ### C-4
 
 I would use the 1.5 × IQR rule: it flags 160 closed tickets for manual review. It is a practical middle ground. The 3 × IQR rule is stricter and flags only 34 tickets, so it may miss 126 tickets that the 1.5 × IQR rule would send (if counts are compared directly), but it reduces review workload by 126 tickets. The 1.0 × IQR rule is looser and flags 254 tickets, so it adds 94 reviews compared with 1.5 × IQR and may create more false alerts by including less extreme slow tickets.
