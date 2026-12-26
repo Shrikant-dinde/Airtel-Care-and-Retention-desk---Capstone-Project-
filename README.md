@@ -25,6 +25,9 @@ This directory contains the production-grade source code, pipelines, test suites
 - **`prompt_cleaning.json`**: Record of input cleaning steps and raw responses.
 - **`extraction_quality.json`**: Accuracy, completeness, and schema adherence validation scores.
 
+#### 📁 `E2`: Churn Prediction & Retention Strategy
+- **`retention_output.json`**: Modeled retention offers, dynamic discount pricing logic, and simulated customer satisfaction metrics.
+
 #### 📁 `E3`: Safety Guardrails & Rate Limits
 - **`guard_results.csv`**: Log of passed/blocked requests, block reasons, and toxic sentiment detection.
 - **`rate_limit_results.csv`**: Request latency, status codes, and throughput under concurrent user simulations.
