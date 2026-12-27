@@ -1,24 +1,17 @@
-# Main orchestrator to run validation queries
-from generator_data import generate_data
-from mock_llm import MockLLM
-from mock_api import MockAPI
+"""Run every named query in queries.sql against data/care.db and write outputs/sql_<name>.csv.
+Provided verbatim. Usage: python run_queries.py"""
+import os
+import re
+import sqlite3
 
-def main():
-    print("Starting capstone execution workflow...")
-    data = generate_data(5)
-    llm = MockLLM()
-    api = MockAPI()
+import pandas as pd
 
-    for idx, row in data.iterrows():
-        print(f"
-Processing Customer: {row['customer_id']} (Tier: {row['tier']})")
-        prompt = f"Generate offer for {row['customer_id']} with tenure {row['tenure_months']} months."
-        offer = llm.generate(prompt)
-        response = api.post_action("retention/offers", {
-            "customer_id": row['customer_id'],
-            "offer_applied": offer
-        })
-        print(f"API Dispatch: {response['status']}")
-
-if __name__ == "__main__":
-    main()
+os.makedirs("outputs", exist_ok=True)
+con = sqlite3.connect("data/care.db")
+con.execute("PRAGMA foreign_keys = ON")
+text = open("queries.sql", encoding="utf-8").read()
+parts = re.split(r"^-- name: (\w+)\s*$", text, flags=re.M)
+for name, sql in zip(parts[1::2], parts[2::2]):
+    df = pd.read_sql_query(sql.strip().rstrip(";"), con)
+    df.to_csv("outputs/sql_%s.csv" % name, index=False)
+    print(name, df.shape)
